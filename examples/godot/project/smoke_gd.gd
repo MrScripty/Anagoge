@@ -12,7 +12,10 @@ func check(label: String, got: String, expected: String) -> void:
 func _ready() -> void:
 	# This tests translated text assigned to a real Godot Control using ordinary tr().
 	var caption: Label = $Caption
-	for language in ["en", "fr", "fr_CA"]:
+	for language in ["en", "fr", "fr_CA", "zh_Hant_TW"]:
+		var translation := load("res://messages.%s.translation" % language) as Translation
+		if translation != null:
+			TranslationServer.add_translation(translation)
 		if not TranslationServer.get_loaded_locales().has(language):
 			failures += 1
 			push_error("Missing imported language: " + language)
@@ -28,6 +31,8 @@ func _ready() -> void:
 	TranslationServer.set_locale("fr_CA")
 	check("Regional override", tr("menu.save"), "Sauvegarder")
 	check("Exported parent fallback", tr("status.named"), "{name} enregistré")
+	TranslationServer.set_locale("zh_Hant_TW")
+	check("Script-country locale", tr("menu.save"), "儲存")
 	TranslationServer.set_locale("de")
 	check("Configured fallback", tr("menu.save"), "Save")
 	check("Unknown Godot key", tr("not.a.key"), "not.a.key")

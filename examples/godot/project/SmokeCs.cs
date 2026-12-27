@@ -17,8 +17,11 @@ public partial class SmokeCs : Node
     public override void _Ready()
     {
         var caption = GetNode<Label>("Caption");
-        foreach (string language in new[] { "en", "fr", "fr_CA" })
+        foreach (string language in new[] { "en", "fr", "fr_CA", "zh_Hant_TW" })
         {
+            var translation = GD.Load<Translation>($"res://messages.{language}.translation");
+            if (translation != null)
+                TranslationServer.AddTranslation(translation);
             if (Array.IndexOf(TranslationServer.GetLoadedLocales(), language) < 0)
             {
                 failures++;
@@ -39,6 +42,8 @@ public partial class SmokeCs : Node
         TranslationServer.SetLocale("fr_CA");
         Check("Regional override", Tr("menu.save"), "Sauvegarder");
         Check("Exported parent fallback", Tr("status.named"), "{name} enregistré");
+        TranslationServer.SetLocale("zh_Hant_TW");
+        Check("Script-country locale", Tr("menu.save"), "儲存");
         TranslationServer.SetLocale("de");
         Check("Configured fallback", Tr("menu.save"), "Save");
         Check("Unknown Godot key", Tr("not.a.key"), "not.a.key");

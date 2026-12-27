@@ -63,19 +63,19 @@ def main():
         directory = Path(temp)
         godot = download_engine(directory)
         run([godot, "--version"], marker=f"{VERSION}.stable.mono")
-        run(["dotnet", "--version"])
+        run(["dotnet", "--version"], cwd=PROJECT, marker="8.0.")
         generated = directory / "generated"
         run(["cargo", "run", "--locked", "--", "export", "examples/godot/catalog",
-             generated, "fr", "fr-ca", "--drafts"])
+             generated, "fr", "fr-ca", "zh-hant-tw", "--drafts"])
         (PROJECT / "messages.csv").write_bytes((generated / "messages.csv").read_bytes())
         run([godot, "--headless", "--path", PROJECT, "--editor", "--import"])
-        for locale in ("en", "fr", "fr_CA"):
+        for locale in ("en", "fr", "fr_CA", "zh_Hant_TW"):
             path = PROJECT / f"messages.{locale}.translation"
             if not path.is_file() or path.stat().st_size == 0:
                 raise RuntimeError(f"Native CSV importer did not create {path}")
         run(["dotnet", "build", "AnagogeGodotSmoke.csproj", "--configuration", "Debug"], cwd=PROJECT)
-        run([godot, "--headless", "--path", PROJECT, "res://smoke_gd.tscn"], marker="ANAGOGE_GDSCRIPT_PASS 11")
-        run([godot, "--headless", "--path", PROJECT, "res://smoke_cs.tscn"], marker="ANAGOGE_CSHARP_PASS 11")
+        run([godot, "--headless", "--path", PROJECT, "res://smoke_gd.tscn"], marker="ANAGOGE_GDSCRIPT_PASS 12")
+        run([godot, "--headless", "--path", PROJECT, "res://smoke_cs.tscn"], marker="ANAGOGE_CSHARP_PASS 12")
         print(f"Anagoge Godot GDScript and C# headless qualification passed on {platform.system()} {platform.machine()}", flush=True)
 
 if __name__ == "__main__":

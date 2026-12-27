@@ -1,11 +1,11 @@
 # Godot 4 localization fixture
 
-English and French Anagoge catalogs, with a partial Canadian French variant. Illustrative translations are drafts. Qualification generates CSV through the actual CLI; no Pumas model is called.
+English and French Anagoge catalogs, with partial Canadian French and Traditional Chinese (Taiwan) variants. Illustrative translations are drafts. Qualification generates CSV through the actual CLI; no Pumas model is called.
 
-Godot 4.6.3's native CSV importer exposes **Unescape Translations**, enabled by default. Disable it in the Import dock and reimport (the example's checked-in `messages.csv.import` has it disabled). Anagoge exports raw CSV, so interpreting C-style escape sequences otherwise changes literal text such as paths containing backslashes. Standard CSV quoting preserves commas, quotes and actual line breaks. Godot's importer produces native translation resources. Register these language resources in project localization settings and set the source locale as fallback; the example does so in `project.godot`.
+Godot 4.6.3's native CSV importer exposes **Unescape Translations**, enabled by default. Disable it in the Import dock and reimport (the example's checked-in `messages.csv.import` has it disabled). Anagoge exports raw CSV, so interpreting C-style escape sequences otherwise changes literal text such as paths containing backslashes. Standard CSV quoting preserves commas, quotes and actual line breaks. Godot's importer produces native translation resources. Register these language resources in project localization settings (or load them at runtime). To keep the first editor import free of missing-resource warnings, the fixture explicitly loads each imported Translation using the native TranslationServer; the English fallback is configured in `project.godot`. Godot expects title-case script and uppercase country codes; Anagoge converts its lowercase catalog tags for the CSV header, e.g. `fr-ca` to `fr_CA`. The current shared export supports language, optional four-letter script, and optional two-letter country shapes for Godot; other locale shapes fail clearly. Use a supported Godot locale, since Godot's own locale data may normalize unknown scripts.
 
 ```sh
-cargo run --locked -- export examples/godot/catalog generated-godot fr fr-ca --drafts
+cargo run --locked -- export examples/godot/catalog generated-godot fr fr-ca zh-hant-tw --drafts
 # Copy generated-godot/messages.csv into examples/godot/project/
 # Open in Godot 4.6.3 .NET, import, build C#, run either smoke scene.
 ```

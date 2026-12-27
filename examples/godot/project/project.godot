@@ -11,7 +11,6 @@ project/assembly_name="AnagogeGodotSmoke"
 
 [internationalization]
 locale/fallback="en"
-locale/translations=PackedStringArray("res://messages.en.translation", "res://messages.fr.translation", "res://messages.fr_CA.translation")
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
