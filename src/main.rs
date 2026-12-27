@@ -107,7 +107,14 @@ fn run(args: Vec<String>) -> Result<()> {
             if languages.is_empty() {
                 return Err(USAGE.into());
             }
-            export::export(root, Path::new(&args[2]), &languages, drafts, strict, no_godot)
+            export::export(
+                root,
+                Path::new(&args[2]),
+                &languages,
+                drafts,
+                strict,
+                no_godot,
+            )
         }
         _ => Err(USAGE.into()),
     }
