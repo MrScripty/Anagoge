@@ -124,7 +124,9 @@ impl Pumas {
             || v["model"].as_str() != Some(self.model.as_str())
             || v["profile"].as_str() != Some(self.profile.as_str())
         {
-            return Err("Pumas capabilities did not confirm selected contract/model/profile".into());
+            return Err(
+                "Pumas capabilities did not confirm selected contract/model/profile".into(),
+            );
         }
         let capability = v["capabilities"].as_array().is_some_and(|a| {
             a.iter().any(|x| {
