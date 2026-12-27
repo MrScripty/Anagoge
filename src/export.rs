@@ -25,7 +25,8 @@ pub fn export(root:&Path,out:&Path,langs:&[String],drafts:bool,strict:bool)->Res
   let (l,_)=catalog::locale(root,language)?;
   let (missing,stale,draft,reviewed,orphan)=catalog::coverage(&src,&l);
   eprintln!("{language}: reviewed={reviewed} draft={draft} stale={stale} missing={missing} orphan={orphan}");
-  if strict&&(missing+stale+draft+orphan!=0){return Err(format!("release requires exact reviewed translations for {language}"))}
+  if strict&&(missing+stale+orphan!=0||(!drafts&&draft!=0)){return Err(format!("release requires complete exact {}translations for {language}",if drafts{""}else{"reviewed "}))}
+  if strict&&drafts&&draft>0{eprintln!("{language}: AI/draft release explicitly requested; {draft} translation(s) not human-reviewed");}
   loaded.insert(language.clone(),l);
   let mut tag=language.as_str();
   while let Some((parent,_))=tag.rsplit_once('-'){if parent!=src.locale&&!loaded.contains_key(parent){let(l,_)=catalog::locale(root,parent)?;loaded.insert(parent.into(),l);}tag=parent;}

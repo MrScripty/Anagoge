@@ -58,6 +58,19 @@ impl Pumas{
   valid_translation(&message.text,&output.text)?;Ok(output.text)
  }
 }
+pub fn models(base:&str)->Result<Vec<(String,String)>>{
+ let p=Pumas::new(base,"discovery","discovery",10)?;
+ let v=p.response(p.agent.get(format!("{}/v1/served-models",p.base).as_str()).header("Accept","application/json").header("Connection","close").call())?;
+ if !v["supported_contract_versions"].as_array().is_some_and(|a|a.iter().any(|x|x.as_u64()==Some(1))){return Err("Pumas discovery does not report contract version 1".into())}
+ let models=v["models"].as_array().ok_or("Pumas discovery models missing")?;
+ let mut output=vec![];
+ for m in models{
+  if let (Some(model),Some(profile))=(m["model"].as_str(),m["profile"].as_str()){
+   if identity_valid(model)&&identity_valid(profile)&&m["capabilities"].as_array().is_some_and(|a|a.iter().any(|x|x["capability"]=="chat_generation"&&x["availability"]["state"]=="available"&&x["input_formats"].as_array().is_some_and(|i|i.iter().any(|v|v=="messages"))&&x["output_formats"].as_array().is_some_and(|i|i.iter().any(|v|v=="text")))){output.push((model.into(),profile.into()));}
+  }
+ }
+ output.sort();output.dedup();Ok(output)
+}
 pub fn generate(root:&std::path::Path,language:&str,base:&str,model:&str,profile:&str,timeout:u64)->Result<usize>{
  use crate::catalog::{source,locale,entry,fresh,replace_locale,Entry};
  let src=source(root)?;if src.locale==language{return Err("cannot translate source locale".into())}

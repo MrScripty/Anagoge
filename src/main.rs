@@ -5,25 +5,32 @@ use catalog::Result;
 use std::{path::Path,process::ExitCode};
 const USAGE:&str="Anagoge — local developer-time localization\n\
 Usage:\n\
+  anagoge models --endpoint http://127.0.0.1:PORT\n\
   anagoge status ROOT LOCALE\n\
   anagoge generate ROOT LOCALE --endpoint http://127.0.0.1:PORT --model ALIAS --profile PROFILE [--timeout SECONDS]\n\
   anagoge review ROOT LOCALE ID\n\
-  anagoge check ROOT LOCALE [--release]\n\
-  anagoge export ROOT OUT LOCALE [LOCALE...] [--release | --drafts]\n";
+  anagoge check ROOT LOCALE [--release] [--drafts]\n\
+  anagoge export ROOT OUT LOCALE [LOCALE...] [--release] [--drafts]\n";
 fn run(args:Vec<String>)->Result<()>{
  if args.is_empty()||(args.len()==1&&matches!(args[0].as_str(),"--help"|"help")){print!("{USAGE}");return Ok(())}
  let command=&args[0];
+ if command=="models"&&args.len()==3&&args[1]=="--endpoint"{
+  for (model,profile) in pumas::models(&args[2])?{println!("{}",serde_json::json!({"model":model,"profile":profile}));}
+  return Ok(())
+ }
  if args.len()<3{return Err(USAGE.into())}
  let root=Path::new(&args[1]);
  match command.as_str(){
   "status"|"check"=>{
-   let strict=args.get(3).is_some_and(|x|x=="--release");
-   if args.len()>3&&!(command=="check"&&strict&&args.len()==4){return Err(USAGE.into())}
+   let mut strict=false;let mut drafts=false;
+   for a in &args[3..]{match a.as_str(){"--release" if command=="check"&&!strict=>strict=true,"--drafts" if command=="check"&&!drafts=>drafts=true,_=>return Err(USAGE.into())}}
+   if drafts&&!strict{return Err(USAGE.into())}
    let s=catalog::source(root)?;let (l,_)=catalog::locale(root,&args[2])?;
    if l.locale==s.locale{return Err("select a target locale".into())}
    let (missing,stale,draft,reviewed,orphan)=catalog::coverage(&s,&l);
    println!("{}: reviewed={reviewed} draft={draft} stale={stale} missing={missing} orphan={orphan}",l.locale);
-   if strict&&(missing+stale+draft+orphan>0){return Err("release coverage incomplete".into())}
+   if strict&&(missing+stale+orphan>0||(!drafts&&draft>0)){return Err("release coverage incomplete".into())}
+   if strict&&drafts&&draft>0{eprintln!("AI/draft release explicitly requested; {draft} translation(s) not human-reviewed");}
    Ok(())
   }
   "review" if args.len()==4=>catalog::review(root,&args[2],&args[3]),
@@ -43,7 +50,7 @@ fn run(args:Vec<String>)->Result<()>{
   "export" if args.len()>=4=>{
    let mut languages=vec![];let mut strict=false;let mut drafts=false;
    for a in &args[3..]{match a.as_str(){"--release" if !strict=>strict=true,"--drafts" if !drafts=>drafts=true,x if !x.starts_with('-')=>languages.push(x.to_owned()),_=>return Err(USAGE.into())}}
-   if languages.is_empty()||strict&&drafts{return Err(USAGE.into())}
+   if languages.is_empty(){return Err(USAGE.into())}
    export::export(root,Path::new(&args[2]),&languages,drafts,strict)
   }
   _=>Err(USAGE.into())

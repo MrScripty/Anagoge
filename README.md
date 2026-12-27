@@ -4,10 +4,10 @@ Developer-time localization for everyday Rust and web apps. Keep one plain UTF-8
 
 ## Quickstart
 
-Rust/Cargo is needed only to build the tool. The three direct dependencies are `serde`, `serde_json`, and `ureq` (HTTP only; default TLS and compression features disabled). Cargo resolves their transitive dependencies; the initial branch's lockfile is pending generation by a Rust-enabled environment.
+Rust/Cargo is needed only to build the tool. The three direct dependencies are `serde`, `serde_json`, and `ureq` (HTTP only; default TLS and compression features disabled). The committed Cargo.lock pins the 20 resolved third-party packages (3 direct, 17 transitive including derive and HTTP internals). Use `cargo build --locked`.
 
 ```sh
-cargo build
+cargo build --locked
 cargo run -- status examples/painting fr
 cargo run -- export examples/painting anagoge-example-output fr --drafts
 ```
@@ -25,7 +25,7 @@ The painting example is an independent 18-message sample (menus, tools and statu
 }
 ```
 
-Select a locally served Pumas alias and exact profile from its discovery interface (`GET /v1/served-models`). Use the actual loopback port Pumas reports; the following address, alias and profile are illustrative, not defaults:
+List locally served chat-capable aliases and exact profiles with `cargo run -- models --endpoint http://127.0.0.1:8080` (Pumas discovery). Explicitly select one; there is no automatic selection. Use the actual loopback port Pumas reports; the following address, alias and profile are illustrative, not defaults:
 
 ```sh
 cargo run -- generate localization fr --endpoint http://127.0.0.1:8080 --model local-alias --profile local-profile
@@ -42,7 +42,7 @@ Anagoge uses Pumas [Model operations v1](https://github.com/MrScripty/Pumas-Libr
 ## Catalog and review workflow
 
 - IDs are stable, unique ASCII names starting with a letter; dot, underscore and hyphen permitted. Each source has a nonempty translator context. Locale tags are lowercase ASCII hyphenated, e.g. `fr-ca`.
-- Locale files record source text and context alongside translation and a reviewed boolean; a changed source or context makes the translation stale. Model/profile provenance accompanies generated drafts.
+- Locale files record source text and context alongside translation and a reviewed boolean; a changed source or context makes the translation stale. Model/profile provenance accompanies generated drafts, not a certificate that the current text is unedited. Explicit human review clears those model/profile fields.
 - Re-running generation with no pending work sends zero requests. Missing or stale drafts are generated; valid current translations, reviewed stale translations and removed/orphan entries are preserved. `status` reports missing, stale, draft, reviewed and orphan counts.
 - A reviewer edits text then invokes `review ROOT LOCALE ID` to explicitly approve it for the **current** source text/context, including stale reviewed entries; this refuses placeholder mismatches. Review is not automatic translation quality certification.
 - Catalog writes are staged, validated and atomically renamed in the same directory. They refuse a detected concurrent file/source change. This is not a multi-writer lock; do not edit the catalog during the final commit step or run concurrent generators. On a failed batch old locale contents survive.
@@ -50,7 +50,7 @@ Anagoge uses Pumas [Model operations v1](https://github.com/MrScripty/Pumas-Libr
 
 ## Static runtime outputs
 
-`export ROOT OUT fr fr-ca` writes deterministic `messages.rs`, `messages.mjs`, `messages.json` and Godot-compatible quoted `messages.csv`. They share one resolved source; do not maintain them independently. Normal export includes only current reviewed translations, falls back from regional tag to parent and then source, and reports coverage. `--drafts` explicitly permits current drafts; stale values never ship. `--release` rejects requested locales unless every source ID has a current reviewed translation and no orphan entries; it is not a linguistic quality guarantee. Export checks release coverage before touching files; individual output writes are atomic, not a multi-file filesystem transaction.
+`export ROOT OUT fr fr-ca` writes deterministic `messages.rs`, `messages.mjs`, `messages.json` and Godot-compatible quoted `messages.csv`. They share one resolved source; do not maintain them independently. Normal export includes only current reviewed translations, falls back from regional tag to parent and then source, and reports coverage. `--drafts` explicitly permits current drafts; stale values never ship. `--release` rejects requested locales unless every source ID has a current reviewed translation and no orphan entries; it is not a linguistic quality guarantee. To ship AI translations without human review, explicitly use `--release --drafts` on check/export: it still requires every exact target locale entry current and valid, with no missing/stale/orphan or fallback. The CLI reports unreviewed draft counts. Export checks release coverage before touching files; individual output writes are atomic, not a multi-file filesystem transaction.
 
 - **egui / Bevy / WGPU-based apps:** `include!("generated/messages.rs");` then `lookup("fr", "menu.save")` returns `Option<&'static str>`. Neither egui, Bevy nor WGPU itself supplies the localization layer; call the lookup from your UI.
 - **Svelte / React / plain JS:** `import { lookup } from "./generated/messages.mjs";` then `lookup(locale, "menu.save")`; both use a plain string, `undefined` for unknown ID. JSON is also available if you use a separate i18n system.

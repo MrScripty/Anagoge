@@ -96,6 +96,6 @@ pub fn review(root:&Path,language:&str,id:&str)->Result<()>{
  let src=source(root)?;if src.locale==language{return Err("source locale does not need review".into())}
  let m=src.messages.iter().find(|m|m.id==id).ok_or("unknown source ID")?;
  let(mut l,raw)=locale_for_review(root,language,Some(id))?;let e=l.entries.iter_mut().find(|e|e.id==id).ok_or("missing translation")?;
- valid_translation(&m.text,&e.text)?;e.source_text=m.text.clone();e.source_context=m.context.clone();e.reviewed=true;
+ valid_translation(&m.text,&e.text)?;e.source_text=m.text.clone();e.source_context=m.context.clone();e.reviewed=true;e.model=None;e.profile=None;
  replace_locale(root,&mut l,raw.as_deref())
 }

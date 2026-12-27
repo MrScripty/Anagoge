@@ -24,7 +24,8 @@ impl Server{
   let requests=Arc::new(Mutex::new(vec![]));let behavior=Arc::new(AtomicUsize::new(0));let stop=Arc::new(AtomicUsize::new(0));let(r,b,s)=(requests.clone(),behavior.clone(),stop.clone());
   let join=thread::spawn(move||while s.load(Ordering::SeqCst)==0{match listener.accept(){
    Ok((mut stream,_))=>{stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();let(first,body)=read_request(&mut stream);
-    if first.starts_with("GET /v1/capabilities?model=fixture&profile=local HTTP/"){r.lock().unwrap().push("GET".into());response(&mut stream,json!({"supported_contract_versions":[1],"model":"fixture","profile":"local","capabilities":[{"capability":"chat_generation","input_formats":["messages"],"output_formats":["text"],"availability":{"state":"available"}}]}),false);}
+    if first.starts_with("GET /v1/served-models HTTP/"){r.lock().unwrap().push("models".into());response(&mut stream,json!({"supported_contract_versions":[1],"models":[{"model":"fixture","profile":"local","capabilities":[{"capability":"chat_generation","input_formats":["messages"],"output_formats":["text"],"availability":{"state":"available"}}]},{"model":"image","profile":"local","capabilities":[]},{"model":"blocked","profile":"local","capabilities":[{"capability":"chat_generation","input_formats":["messages"],"output_formats":["text"],"availability":{"state":"unavailable"}}]}]}),true);}
+    else if first.starts_with("GET /v1/capabilities?model=fixture&profile=local HTTP/"){r.lock().unwrap().push("GET".into());response(&mut stream,json!({"supported_contract_versions":[1],"model":"fixture","profile":"local","capabilities":[{"capability":"chat_generation","input_formats":["messages"],"output_formats":["text"],"availability":{"state":"available"}}]}),false);}
     else{assert!(first.starts_with("POST /v1/model-operations HTTP/"));let v:Value=serde_json::from_slice(&body).unwrap();assert_eq!(v["contract_version"],1);assert_eq!(v["model"],"fixture");assert_eq!(v["profile"],"local");assert_eq!(v["stream"],false);assert_eq!(v["capability"],"chat_generation");assert_eq!(v["input"]["kind"],"messages");assert_eq!(v["output"],"text");
      let input:Value=serde_json::from_str(v["input"]["messages"][1]["content"].as_str().unwrap()).unwrap();assert_eq!(input["source_locale"],"en");assert_eq!(input["target_locale"],"fr");
      let id=input["id"].as_str().unwrap();r.lock().unwrap().push(id.into());
@@ -49,6 +50,7 @@ fn real_cli_generates_only_missing_or_stale_drafts_and_preserves_failures(){
  assert!(generate(root,&server).status.success());assert_eq!(server.count(),3);assert_eq!(fs::read(&path).unwrap(),original);
  source(&t.0,"Welcome {name}","Title","Save");assert!(generate(root,&server).status.success());assert_eq!(server.count(),5);
  ok(&["review",root,"fr","menu.a"]);let reviewed=fs::read(&path).unwrap();
+ let reviewed_data:Value=serde_json::from_slice(&reviewed).unwrap();assert!(reviewed_data["entries"][0].get("model").is_none());assert!(reviewed_data["entries"][0].get("profile").is_none());
  source(&t.0,"Greetings {name}","New context","Save");assert!(generate(root,&server).status.success());assert_eq!(server.count(),5);assert_eq!(fs::read(&path).unwrap(),reviewed);
  source(&t.0,"Greetings {name}","New context","Save {file}");
  for behavior in [1,2,4,3]{server.behavior.store(behavior,Ordering::SeqCst);let before=server.count();assert!(!generate(root,&server).status.success());assert_eq!(server.count(),before+2);assert_eq!(fs::read(&path).unwrap(),reviewed);}
@@ -62,7 +64,11 @@ fn real_cli_generates_only_missing_or_stale_drafts_and_preserves_failures(){
 #[test]
 fn deterministic_exports_reviewed_only_with_parent_and_source_fallback(){
  let t=Temp::new();let root=t.0.to_str().unwrap();source(&t.0,"Hello {name}","Title","Save");
- let server=Server::new();assert!(generate(root,&server).status.success());ok(&["review",root,"fr","menu.a"]);
+ let server=Server::new();assert!(generate(root,&server).status.success());
+ let discovered=ok(&["models","--endpoint",&server.base]);assert_eq!(String::from_utf8(discovered.stdout).unwrap().trim(),"{\"model\":\"fixture\",\"profile\":\"local\"}");
+ ok(&["check",root,"fr","--release","--drafts"]);assert!(!cli(&["check",root,"fr","--release"]).status.success());
+ assert!(!cli(&["check",root,"fr-ca","--release","--drafts"]).status.success());
+ ok(&["review",root,"fr","menu.a"]);
  let output=t.0.join("out");let out=output.to_str().unwrap();
  ok(&["export",root,out,"fr-ca","fr"]);
  let files=["messages.rs","messages.mjs","messages.json","messages.csv"];let original:Vec<_>=files.iter().map(|f|fs::read(output.join(f)).unwrap()).collect();
@@ -70,6 +76,9 @@ fn deterministic_exports_reviewed_only_with_parent_and_source_fallback(){
  let maps:Value=serde_json::from_slice(&original[2]).unwrap();assert_eq!(maps["fr-ca"]["menu.a"],"FR Hello {name}");assert_eq!(maps["fr"]["menu.b"],"Save");
  assert!(!cli(&["export",root,out,"fr","--release"]).status.success());
  let old=fs::read(output.join("messages.json")).unwrap();assert_eq!(old,original[2]);
+ ok(&["export",root,out,"fr","--release","--drafts"]);
+ let ai:Value=serde_json::from_slice(&fs::read(output.join("messages.json")).unwrap()).unwrap();assert_eq!(ai["fr"]["menu.b"],"FR Save");
+ assert!(!cli(&["export",root,out,"fr-ca","--release","--drafts"]).status.success());
  ok(&["review",root,"fr","menu.b"]);ok(&["check",root,"fr","--release"]);ok(&["export",root,out,"fr","--release"]);
  let r=fs::read_to_string(output.join("messages.rs")).unwrap();assert!(r.contains("FR Save"));let script=t.0.join("runtime.rs");
  fs::write(&script,format!("include!({:?}); fn main() {{ assert_eq!(lookup(\"fr-CA\",\"menu.a\"),Some(\"FR Hello {{name}}\")); assert_eq!(lookup(\"de\",\"menu.b\"),Some(\"Save\")); assert_eq!(lookup(\"fr\",\"missing\"),None); }}",output.join("messages.rs"))).unwrap();
