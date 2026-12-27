@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "locale": "en",
+  "messages": [
+    {
+      "id": "menu.save",
+      "text": "Save",
+      "context": "File menu"
+    },
+    {
+      "id": "status.named",
+      "text": "Saved {name}",
+      "context": "Document status"
+    },
+    {
+      "id": "format.literal",
+      "text": "Path C:\\new\\test, \"ready\"",
+      "context": "Literal path and punctuation"
+    },
+    {
+      "id": "format.multiline",
+      "text": "First line\nSecond line",
+      "context": "Two line text"
+    },
+    {
+      "id": "fallback.only",
+      "text": "Original English only",
+      "context": "Untranslated fallback"
+    }
+  ]
+}
