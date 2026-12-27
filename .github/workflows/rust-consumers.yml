@@ -1,0 +1,22 @@
+name: Rust framework consumers
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  framework:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustc --version
+      - run: cargo run --locked -- export examples/painting examples/rust-consumers/generated fr --drafts
+      - run: cargo fmt --manifest-path examples/rust-consumers/Cargo.toml -- --check
+      - run: cargo run --locked --manifest-path examples/rust-consumers/Cargo.toml

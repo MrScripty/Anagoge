@@ -1,0 +1,17 @@
+; Godot 4.6 fixture — generated CSV is imported by the engine itself.
+config_version=5
+
+[application]
+config/name="AnagogeGodotSmoke"
+run/main_scene="res://smoke_gd.tscn"
+config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
+
+[dotnet]
+project/assembly_name="AnagogeGodotSmoke"
+
+[internationalization]
+locale/fallback="en"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

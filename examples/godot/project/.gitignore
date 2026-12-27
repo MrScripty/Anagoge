@@ -1,0 +1,5 @@
+/.godot/
+/messages.csv
+/messages.*.translation
+/messages.*.translation.uid
+/*.uid

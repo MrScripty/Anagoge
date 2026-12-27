@@ -1,0 +1,50 @@
+name: React and Svelte compatibility
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'examples/painting/**'
+      - 'examples/web-frameworks/**'
+      - '.github/workflows/web-frameworks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'examples/painting/**'
+      - 'examples/web-frameworks/**'
+      - '.github/workflows/web-frameworks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: cargo run --locked -- export examples/painting examples/web-frameworks/generated fr --release --drafts
+      - run: npm ci
+        working-directory: examples/web-frameworks
+      - name: Install Chromium (Linux)
+        if: runner.os == 'Linux'
+        working-directory: examples/web-frameworks
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium (Windows/macOS)
+        if: runner.os != 'Linux'
+        working-directory: examples/web-frameworks
+        run: npx playwright install chromium
+      - run: npm run build
+        working-directory: examples/web-frameworks
+      - run: npm test
+        working-directory: examples/web-frameworks

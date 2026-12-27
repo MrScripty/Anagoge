@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "locale": "zh-hant-tw",
+  "entries": [
+    {
+      "id": "menu.save",
+      "source_text": "Save",
+      "source_context": "File menu",
+      "text": "儲存",
+      "reviewed": false
+    }
+  ]
+}

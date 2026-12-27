@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "locale": "fr",
+  "entries": [
+    {
+      "id": "app.title",
+      "source_text": "Painting workspace",
+      "source_context": "Window title",
+      "text": "Atelier de peinture",
+      "reviewed": false
+    },
+    {
+      "id": "file.new",
+      "source_text": "New",
+      "source_context": "File menu command",
+      "text": "Nouveau",
+      "reviewed": false
+    },
+    {
+      "id": "file.open",
+      "source_text": "Open…",
+      "source_context": "File menu opens a document picker",
+      "text": "Ouvrir…",
+      "reviewed": false
+    },
+    {
+      "id": "file.save",
+      "source_text": "Save",
+      "source_context": "File menu saves a document",
+      "text": "Enregistrer",
+      "reviewed": false
+    },
+    {
+      "id": "file.save_as",
+      "source_text": "Save as…",
+      "source_context": "File menu saves under new name",
+      "text": "Enregistrer sous…",
+      "reviewed": false
+    },
+    {
+      "id": "file.close",
+      "source_text": "Close",
+      "source_context": "File menu closes active tab",
+      "text": "Fermer",
+      "reviewed": false
+    },
+    {
+      "id": "edit.undo",
+      "source_text": "Undo",
+      "source_context": "Reverse last edit",
+      "text": "Annuler",
+      "reviewed": false
+    },
+    {
+      "id": "edit.redo",
+      "source_text": "Redo",
+      "source_context": "Restore last undone edit",
+      "text": "Rétablir",
+      "reviewed": false
+    },
+    {
+      "id": "edit.copy",
+      "source_text": "Copy",
+      "source_context": "Copy selection",
+      "text": "Copier",
+      "reviewed": false
+    },
+    {
+      "id": "edit.paste",
+      "source_text": "Paste",
+      "source_context": "Paste clipboard",
+      "text": "Coller",
+      "reviewed": false
+    },
+    {
+      "id": "view.zoom_in",
+      "source_text": "Zoom in",
+      "source_context": "Increase canvas zoom",
+      "text": "Zoom avant",
+      "reviewed": false
+    },
+    {
+      "id": "view.zoom_out",
+      "source_text": "Zoom out",
+      "source_context": "Decrease canvas zoom",
+      "text": "Zoom arrière",
+      "reviewed": false
+    },
+    {
+      "id": "view.reset",
+      "source_text": "Reset view",
+      "source_context": "Restore initial camera",
+      "text": "Réinitialiser la vue",
+      "reviewed": false
+    },
+    {
+      "id": "tool.brush",
+      "source_text": "Brush",
+      "source_context": "Select painting brush",
+      "text": "Pinceau",
+      "reviewed": false
+    },
+    {
+      "id": "tool.eraser",
+      "source_text": "Eraser",
+      "source_context": "Select eraser",
+      "text": "Gomme",
+      "reviewed": false
+    },
+    {
+      "id": "tool.smudge",
+      "source_text": "Smudge",
+      "source_context": "Select smudge tool",
+      "text": "Estomper",
+      "reviewed": false
+    },
+    {
+      "id": "status.saved",
+      "source_text": "Saved {name}",
+      "source_context": "Status after saving named document",
+      "text": "{name} enregistré",
+      "reviewed": false
+    },
+    {
+      "id": "status.layer",
+      "source_text": "Layer {index}",
+      "source_context": "Layer display number",
+      "text": "Calque {index}",
+      "reviewed": false
+    }
+  ]
+}
