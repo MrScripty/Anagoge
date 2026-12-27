@@ -60,6 +60,12 @@ Migrate one literal at a time: replace a UI call such as `renderLabel("Save")` w
 
 ## Verification
 
-`cargo test` exercises the actual CLI against a local controlled HTTP fixture, including chunked Pumas responses, failure preservation, zero-request rerun, reviewed staleness, explicit selection, deterministic exports and release fallback. The generated Rust runtime is also compiled and executed. The CI workflow tests Linux and Windows. A live served translation model has not been qualified, and real Godot import/application behavior is not verified by these tests.
+`cargo test` exercises the actual CLI against a local controlled HTTP fixture, including chunked Pumas responses, failure preservation, zero-request rerun, reviewed staleness, explicit selection, deterministic exports and release fallback. The generated Rust runtime is also compiled and executed. The hosted workflows run the CLI and five-framework qualification on Linux (x64), Windows (x64), and macOS (Apple silicon target):
+
+- [React and Svelte browser fixture](examples/web-frameworks/README.md): production Vite build and real Chromium DOM interaction.
+- [egui and Bevy fixture](examples/rust-consumers/README.md): egui text paint output and Bevy App/ECS native UI Text updates, headless.
+- [Godot fixture](examples/godot/README.md): actual Godot 4.6.3 .NET native CSV import, GDScript and C# scenes, language switching and fallback, placeholder and punctuation fidelity.
+
+See [GitHub Actions](https://github.com/MrScripty/Anagoge/actions) for the exact result of each revision. These are independent consumer fixtures, not validation of your existing apps, physical GPU/display output, exported game packaging, every locale's layout or a live Pumas model. The released apps do not require Anagoge, Pumas, or fixture dependencies.
 
 Apache-2.0.

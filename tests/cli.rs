@@ -106,6 +106,9 @@ impl Server {
             while s.load(Ordering::SeqCst) == 0 {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
+                        // Accepted sockets can inherit nonblocking mode (notably on Windows).
+                        // Only the listening socket is polled; read the HTTP request in blocking mode.
+                        stream.set_nonblocking(false).unwrap();
                         stream
                             .set_read_timeout(Some(Duration::from_secs(3)))
                             .unwrap();
@@ -178,7 +181,10 @@ impl Server {
 impl Drop for Server {
     fn drop(&mut self) {
         self.stop.store(1, Ordering::SeqCst);
-        self.join.take().unwrap().join().unwrap()
+        let result = self.join.take().unwrap().join();
+        if !thread::panicking() {
+            result.unwrap();
+        }
     }
 }
 fn generate(root: &str, s: &Server) -> Output {
