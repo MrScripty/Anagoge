@@ -6,7 +6,7 @@ From the repository root:
 
 ```sh
 cargo run --locked -- export examples/painting examples/rust-consumers/generated fr --drafts
-cargo run --manifest-path examples/rust-consumers/Cargo.toml
+cargo run --locked --manifest-path examples/rust-consumers/Cargo.toml
 ```
 
 The CLI generates `generated/messages.rs`. The demo changes locale on one egui context and one Bevy app, asserting translated labels, parent-locale fallback, source fallback, unknown IDs, distinct/stable egui widget IDs even with identical translated captions, stable Bevy entity/message IDs and named argument substitution. The application still owns placeholder formatting; this single named argument example uses `replace`, not a general formatting grammar.
