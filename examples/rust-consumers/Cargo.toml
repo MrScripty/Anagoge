@@ -6,4 +6,4 @@ publish = false
 
 [dependencies]
 egui = "=0.31.1"
-bevy = { version = "=0.16.1", default-features = false }
+bevy = { version = "=0.16.1", default-features = false, features = ["bevy_ui"] }

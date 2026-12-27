@@ -14,7 +14,7 @@ fn saved(locale: &str, filename: &str) -> String {
     label(locale, "status.saved").replace("{name}", filename)
 }
 
-fn egui_frame(ctx: &Context, locale: &str) -> Vec<String> {
+fn egui_frame(ctx: &Context, locale: &str) -> (Vec<String>, [egui::Id; 2]) {
     let input = RawInput {
         screen_rect: Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,
@@ -22,9 +22,21 @@ fn egui_frame(ctx: &Context, locale: &str) -> Vec<String> {
         )),
         ..Default::default()
     };
+    let mut widget_ids = None;
     let output = ctx.run(input, |ctx| {
         CentralPanel::default().show(ctx, |ui| {
-            ui.label(label(locale, "file.save"));
+            // Stable action/surface keys must not be derived from translated text.
+            let toolbar = ui
+                .push_id(("toolbar", "file.save"), |ui| {
+                    ui.button(label(locale, "file.save")).id
+                })
+                .inner;
+            let menu = ui
+                .push_id(("menu", "file.save"), |ui| {
+                    ui.button(label(locale, "file.save")).id
+                })
+                .inner;
+            widget_ids = Some([toolbar, menu]);
             ui.label(saved(locale, "scene.png"));
         });
     });
@@ -43,7 +55,7 @@ fn egui_frame(ctx: &Context, locale: &str) -> Vec<String> {
     for clipped in &output.shapes {
         collect(&clipped.shape, &mut texts);
     }
-    texts
+    (texts, widget_ids.expect("widgets rendered"))
 }
 
 #[derive(Resource)]
@@ -52,10 +64,7 @@ struct Locale(&'static str);
 #[derive(Component)]
 struct MessageId(&'static str);
 
-#[derive(Component)]
-struct Label(String);
-
-fn refresh_labels(locale: Res<Locale>, mut labels: Query<(&MessageId, &mut Label)>) {
+fn refresh_labels(locale: Res<Locale>, mut labels: Query<(&MessageId, &mut Text)>) {
     for (id, mut display) in &mut labels {
         display.0 = match id.0 {
             "status.saved" => saved(locale.0, "scene.png"),
@@ -70,14 +79,15 @@ fn main() {
     app.insert_resource(Locale("en"));
     let save_entity = app
         .world_mut()
-        .spawn((MessageId("file.save"), Label(String::new())))
+        .spawn((MessageId("file.save"), Text::new("")))
         .id();
     let status_entity = app
         .world_mut()
-        .spawn((MessageId("status.saved"), Label(String::new())))
+        .spawn((MessageId("status.saved"), Text::new("")))
         .id();
     app.add_systems(Update, refresh_labels);
 
+    let mut widget_identity = None;
     for (locale, save, status) in [
         ("en", "Save", "Saved scene.png"),
         ("fr", "Enregistrer", "scene.png enregistré"),
@@ -86,7 +96,9 @@ fn main() {
     ] {
         // Real egui layout: inspect labels in emitted paint shapes, rather than
         // merely checking the generated lookup function.
-        let painted = egui_frame(&ctx, locale);
+        let (painted, ids) = egui_frame(&ctx, locale);
+        assert_ne!(ids[0], ids[1], "same-caption action instances collided");
+        assert_eq!(*widget_identity.get_or_insert(ids), ids);
         assert!(
             painted.iter().any(|text| text == save),
             "{locale}: {painted:?}"
@@ -100,8 +112,8 @@ fn main() {
         // stable ID survive each locale switch.
         app.world_mut().resource_mut::<Locale>().0 = locale;
         app.update();
-        assert_eq!(app.world().get::<Label>(save_entity).unwrap().0, save);
-        assert_eq!(app.world().get::<Label>(status_entity).unwrap().0, status);
+        assert_eq!(app.world().get::<Text>(save_entity).unwrap().0, save);
+        assert_eq!(app.world().get::<Text>(status_entity).unwrap().0, status);
         assert_eq!(
             app.world().get::<MessageId>(save_entity).unwrap().0,
             "file.save"
@@ -111,6 +123,6 @@ fn main() {
             "status.saved"
         );
         assert_eq!(generated::lookup(locale, "unknown.message"), None);
-        println!("{locale}: egui paint labels and Bevy ECS values passed");
+        println!("{locale}: egui paint labels and Bevy UI Text values passed");
     }
 }
