@@ -1,0 +1,15 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+
+[deps]
+
+source_file="res://messages.csv"
+
+[params]
+
+compress=0
+delimiter=0
+unescape_keys=false
+unescape_translations=false

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "locale": "fr",
+  "entries": [
+    {
+      "id": "menu.save",
+      "source_text": "Save",
+      "source_context": "File menu",
+      "text": "Enregistrer",
+      "reviewed": false
+    },
+    {
+      "id": "status.named",
+      "source_text": "Saved {name}",
+      "source_context": "Document status",
+      "text": "{name} enregistré",
+      "reviewed": false
+    },
+    {
+      "id": "format.literal",
+      "source_text": "Path C:\\new\\test, \"ready\"",
+      "source_context": "Literal path and punctuation",
+      "text": "Chemin C:\\new\\test, \"prêt\"",
+      "reviewed": false
+    },
+    {
+      "id": "format.multiline",
+      "source_text": "First line\nSecond line",
+      "source_context": "Two line text",
+      "text": "Première ligne\nDeuxième ligne",
+      "reviewed": false
+    }
+  ]
+}

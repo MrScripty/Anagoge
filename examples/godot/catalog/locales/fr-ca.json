@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "locale": "fr-ca",
+  "entries": [
+    {
+      "id": "menu.save",
+      "source_text": "Save",
+      "source_context": "File menu",
+      "text": "Sauvegarder",
+      "reviewed": false
+    }
+  ]
+}

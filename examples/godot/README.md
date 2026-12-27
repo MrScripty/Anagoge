@@ -1,0 +1,29 @@
+# Godot 4 localization fixture
+
+English and French Anagoge catalogs, with a partial Canadian French variant. Illustrative translations are drafts. Qualification generates CSV through the actual CLI; no Pumas model is called.
+
+Godot 4.6.3's native CSV importer exposes **Unescape Translations**, enabled by default. Disable it in the Import dock and reimport (the example's checked-in `messages.csv.import` has it disabled). Anagoge exports raw CSV, so interpreting C-style escape sequences otherwise changes literal text such as paths containing backslashes. Standard CSV quoting preserves commas, quotes and actual line breaks. Godot's importer produces native translation resources. Register these language resources in project localization settings and set the source locale as fallback; the example does so in `project.godot`.
+
+```sh
+cargo run --locked -- export examples/godot/catalog generated-godot fr fr-ca --drafts
+# Copy generated-godot/messages.csv into examples/godot/project/
+# Open in Godot 4.6.3 .NET, import, build C#, run either smoke scene.
+```
+
+The automated `python examples/godot/qualify.py` obtains [official Godot 4.6.3 .NET release](https://github.com/godotengine/godot-builds/releases/expanded_assets/4.6.3-stable) with pinned SHA-256, generates CSV, runs Godot headless import, checks native resources, builds .NET SDK 8 project and executes both scenes. Linux x64, Windows x64 and macOS universal-binary runners are targeted; only green jobs establish a platform result.
+
+```gdscript
+TranslationServer.set_locale("fr")
+$Caption.text = tr("menu.save")
+$Status.text = tr("status.named").format({"name": "Émilie"})
+```
+
+```csharp
+TranslationServer.SetLocale("fr");
+GetNode<Label>("Caption").Text = Tr("menu.save");
+var status = Tr("status.named").ToString().Replace("{name}", "Émilie");
+```
+
+Tests cover language switching, a real Label caption, a named substitution, punctuation/backslashes/multiline text, export-resolved parent/source fallback and native configured fallback/unknown IDs. No physical display/font/RTL, exported game packaging, plural forms or Pumas quality claim. Godot, .NET and Python are qualification-only tools; neither Anagoge nor Pumas is a deployed Godot runtime dependency.
+
+[Godot CSV localization](https://docs.godotengine.org/en/4.6/tutorials/i18n/localization_using_spreadsheets.html) and [C# basics](https://docs.godotengine.org/en/4.6/tutorials/scripting/c_sharp/c_sharp_basics.html).
