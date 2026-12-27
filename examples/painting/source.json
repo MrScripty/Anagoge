@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "locale": "en",
+  "messages": [
+    {
+      "id": "app.title",
+      "text": "Painting workspace",
+      "context": "Window title"
+    },
+    {
+      "id": "file.new",
+      "text": "New",
+      "context": "File menu command"
+    },
+    {
+      "id": "file.open",
+      "text": "Open…",
+      "context": "File menu opens a document picker"
+    },
+    {
+      "id": "file.save",
+      "text": "Save",
+      "context": "File menu saves a document"
+    },
+    {
+      "id": "file.save_as",
+      "text": "Save as…",
+      "context": "File menu saves under new name"
+    },
+    {
+      "id": "file.close",
+      "text": "Close",
+      "context": "File menu closes active tab"
+    },
+    {
+      "id": "edit.undo",
+      "text": "Undo",
+      "context": "Reverse last edit"
+    },
+    {
+      "id": "edit.redo",
+      "text": "Redo",
+      "context": "Restore last undone edit"
+    },
+    {
+      "id": "edit.copy",
+      "text": "Copy",
+      "context": "Copy selection"
+    },
+    {
+      "id": "edit.paste",
+      "text": "Paste",
+      "context": "Paste clipboard"
+    },
+    {
+      "id": "view.zoom_in",
+      "text": "Zoom in",
+      "context": "Increase canvas zoom"
+    },
+    {
+      "id": "view.zoom_out",
+      "text": "Zoom out",
+      "context": "Decrease canvas zoom"
+    },
+    {
+      "id": "view.reset",
+      "text": "Reset view",
+      "context": "Restore initial camera"
+    },
+    {
+      "id": "tool.brush",
+      "text": "Brush",
+      "context": "Select painting brush"
+    },
+    {
+      "id": "tool.eraser",
+      "text": "Eraser",
+      "context": "Select eraser"
+    },
+    {
+      "id": "tool.smudge",
+      "text": "Smudge",
+      "context": "Select smudge tool"
+    },
+    {
+      "id": "status.saved",
+      "text": "Saved {name}",
+      "context": "Status after saving named document"
+    },
+    {
+      "id": "status.layer",
+      "text": "Layer {index}",
+      "context": "Layer display number"
+    }
+  ]
+}
