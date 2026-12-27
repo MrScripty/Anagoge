@@ -34,4 +34,5 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - run: cargo test --locked --test godot_export -- --test-threads=1
       - run: python examples/godot/qualify.py

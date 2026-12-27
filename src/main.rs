@@ -10,7 +10,7 @@ Usage:\n\
   anagoge generate ROOT LOCALE --endpoint http://127.0.0.1:PORT --model ALIAS --profile PROFILE [--timeout SECONDS]\n\
   anagoge review ROOT LOCALE ID\n\
   anagoge check ROOT LOCALE [--release] [--drafts]\n\
-  anagoge export ROOT OUT LOCALE [LOCALE...] [--release] [--drafts]\n";
+  anagoge export ROOT OUT LOCALE [LOCALE...] [--release] [--drafts] [--no-godot]\n";
 fn run(args: Vec<String>) -> Result<()> {
     if args.is_empty() || (args.len() == 1 && matches!(args[0].as_str(), "--help" | "help")) {
         print!("{USAGE}");
@@ -94,10 +94,12 @@ fn run(args: Vec<String>) -> Result<()> {
             let mut languages = vec![];
             let mut strict = false;
             let mut drafts = false;
+            let mut no_godot = false;
             for a in &args[3..] {
                 match a.as_str() {
                     "--release" if !strict => strict = true,
                     "--drafts" if !drafts => drafts = true,
+                    "--no-godot" if !no_godot => no_godot = true,
                     x if !x.starts_with('-') => languages.push(x.to_owned()),
                     _ => return Err(USAGE.into()),
                 }
@@ -105,7 +107,7 @@ fn run(args: Vec<String>) -> Result<()> {
             if languages.is_empty() {
                 return Err(USAGE.into());
             }
-            export::export(root, Path::new(&args[2]), &languages, drafts, strict)
+            export::export(root, Path::new(&args[2]), &languages, drafts, strict, no_godot)
         }
         _ => Err(USAGE.into()),
     }
