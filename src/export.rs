@@ -57,7 +57,11 @@ fn godot_locale(tag: &str) -> Result<String> {
         }
         [_, script] if is_script(script) => format!("{language}_{}", title(script)),
         [_, script, country] if is_script(script) && is_country(country) => {
-            format!("{language}_{}_{}", title(script), country.to_ascii_uppercase())
+            format!(
+                "{language}_{}_{}",
+                title(script),
+                country.to_ascii_uppercase()
+            )
         }
         _ => {
             return Err(format!(
