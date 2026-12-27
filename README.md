@@ -56,7 +56,7 @@ Anagoge uses Pumas [Model operations v1](https://github.com/MrScripty/Pumas-Libr
 - **Svelte / React / plain JS:** `import { lookup } from "./generated/messages.mjs";` then `lookup(locale, "menu.save")`; both use a plain string, `undefined` for unknown ID. JSON is also available if you use a separate i18n system.
 - **Godot:** put generated `messages.csv` in the project, import it using Godot's CSV translation importer, enable the resulting translations in Project Settings, then use `tr("menu.save")` and named placeholder formatting in your own code. CSV uses underscore locale tags for Godot; fallback text is pre-resolved for exported locales. Use the exported locale set explicitly; Godot's behavior outside it may differ from the standalone lookup, including unknown IDs returning the key. No new Godot runtime library.
 
-These are dependency-free lookup artifacts, not automatic source-code extraction or a replacement for framework text layout or translation tooling.
+Migrate one literal at a time: replace a UI call such as `renderLabel("Save")` with `renderLabel(lookup(locale, "file.save") ?? "Save")`. Define that stable ID, source text and context in `source.json`, which the team owns and reviews. If an agent or human changes the source label, update the catalogue and any temporary source fallback literal together. See the actual runnable `examples/painting/runtime.mjs` example. These are dependency-free lookup artifacts, not automatic source-code extraction or a replacement for framework text layout or translation tooling.
 
 ## Verification
 

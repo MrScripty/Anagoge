@@ -17,8 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustc --version
-      - run: cargo fmt --all
-      - run: cargo test --locked
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked -- --test-threads=1 --nocapture
+        if: runner.os != 'Windows'
+      - run: cargo test --locked --test cli real_cli_generates_only_missing_or_stale_drafts_and_preserves_failures -- --exact --nocapture --test-threads=1
+        if: runner.os == 'Windows'
+      - run: cargo test --locked --test cli deterministic_exports_reviewed_only_with_parent_and_source_fallback -- --exact --nocapture --test-threads=1
+        if: runner.os == 'Windows'
       - run: cargo run --locked -- status examples/painting fr
       - run: cargo run --locked -- export examples/painting anagoge-example-output fr --drafts
       - run: node examples/painting/runtime.mjs
