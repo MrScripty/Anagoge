@@ -19,9 +19,10 @@ jobs:
       - run: rustc --version
       - run: cargo run --locked -- export examples/painting examples/rust-consumers/generated fr --drafts
       - run: cargo fmt --manifest-path examples/rust-consumers/Cargo.toml -- --check
-      - run: cargo run --manifest-path examples/rust-consumers/Cargo.toml
+      - run: cargo generate-lockfile --manifest-path examples/rust-consumers/Cargo.toml
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:
           name: rust-consumer-lock
           path: examples/rust-consumers/Cargo.lock
+      - run: cargo run --locked --manifest-path examples/rust-consumers/Cargo.toml
